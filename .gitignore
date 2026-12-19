@@ -1,1 +1,23 @@
+# Local environment files
 .env
+.env.*
+!.env.example
+!.env.*.example
+
+# Go build and test output
+/api
+/api.exe
+/bin/
+/dist/
+*.test
+*.test.exe
+/coverage.out
+*.coverprofile
+
+# Editor and OS files
+/.idea/
+/.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
