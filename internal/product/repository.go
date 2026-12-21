@@ -57,3 +57,17 @@ func (r *Repository) Create(product Product) Product {
 
 	return product
 }
+
+func (r *Repository) Update(id int, product Product) (Product, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if _, exists := r.products[id]; !exists {
+		return Product{}, ErrProductNotFound
+	}
+
+	product.ID = id
+	r.products[id] = product
+
+	return product, nil
+}
