@@ -67,24 +67,6 @@ func (h *Handler) createProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	req.Name = strings.TrimSpace(req.Name)
-
-	if req.Name == "" {
-		api.WriteError(w, http.StatusBadRequest, "Name is required")
-		return
-	}
-
-	if req.Price <= 0 {
-		api.WriteError(w, http.StatusBadRequest, "Price must be positive")
-		return
-	}
-
-	if req.Stock < 0 {
-
-		api.WriteError(w, http.StatusBadRequest, "Stock cannot be negative")
-		return
-	}
-
 	product := Product{
 		Name:        req.Name,
 		Description: req.Description,
@@ -92,6 +74,10 @@ func (h *Handler) createProduct(w http.ResponseWriter, r *http.Request) {
 		Stock:       req.Stock,
 	}
 
+	if err := validateProducts(product); err != nil {
+		api.WriteError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	createProduct := h.repo.Create(product)
 
 	if err := api.WriteJSON(w, http.StatusCreated, createProduct); err != nil {
@@ -116,20 +102,8 @@ func (h *Handler) updateProduct(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	req.Name = strings.TrimSpace(req.Name)
-
-	if req.Name == "" {
-		api.WriteError(w, http.StatusBadRequest, "Name is required")
-		return
-	}
-
-	if req.Price <= 0 {
-		api.WriteError(w, http.StatusBadRequest, "Price must be positive")
-		return
-	}
-
-	if req.Stock == nil || *req.Stock < 0 {
-		api.WriteError(w, http.StatusBadRequest, "Valid stock is required")
+	if req.Stock == nil {
+		api.WriteError(w, http.StatusBadRequest, "Stock is required")
 		return
 	}
 
@@ -138,6 +112,11 @@ func (h *Handler) updateProduct(w http.ResponseWriter, r *http.Request) {
 		Description: req.Description,
 		Price:       req.Price,
 		Stock:       *req.Stock,
+	}
+
+	if err := validateProducts(product); err != nil {
+		api.WriteError(w, http.StatusBadRequest, err.Error())
+		return
 	}
 
 	updateProduct, err := h.repo.Update(id, product)
