@@ -15,7 +15,7 @@ func WriteJSON(w http.ResponseWriter, status int, data any) error {
 		return err
 	}
 
-	w.Header().Set("Content-type", "application-json")
+	w.Header().Set("Content-type", "application/json")
 	w.WriteHeader(status)
 
 	_, err = w.Write(response)

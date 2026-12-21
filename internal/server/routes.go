@@ -6,6 +6,7 @@ import (
 
 	"ecommerce-api/internal/api"
 	"ecommerce-api/internal/product"
+	"ecommerce-api/internal/user"
 )
 
 func registerRoutes(mux *http.ServeMux) {
@@ -29,6 +30,12 @@ func registerRoutes(mux *http.ServeMux) {
 	})
 	productHandler := product.NewHandler(repo)
 	productHandler.RegisterRoutes(mux)
+
+	userRepo := user.NewRepository()
+	userService := user.NewService(userRepo)
+	userHandle := user.NewHandler(userService)
+
+	userHandle.RegisterRoutes(mux)
 }
 
 func healthHandler(w http.ResponseWriter, r *http.Request) {
