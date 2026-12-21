@@ -71,3 +71,16 @@ func (r *Repository) Update(id int, product Product) (Product, error) {
 
 	return product, nil
 }
+
+func (r *Repository) Delete(id int) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+
+	if _, exists := r.products[id]; !exists {
+		return ErrProductNotFound
+	}
+
+	delete(r.products, id)
+
+	return nil
+}
