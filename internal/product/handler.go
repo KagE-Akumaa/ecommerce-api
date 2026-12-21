@@ -24,6 +24,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /products/{id}", h.getProductsByID)
 	mux.HandleFunc("POST /products", h.createProduct)
 	mux.HandleFunc("PUT /products/{id}", h.updateProduct)
+	mux.HandleFunc("DELETE /products/{id}", h.deleteProduct)
 }
 
 func (h *Handler) getProducts(w http.ResponseWriter, r *http.Request) {
@@ -156,4 +157,28 @@ func (h *Handler) updateProduct(w http.ResponseWriter, r *http.Request) {
 		log.Println("Failed to write response:", err)
 	}
 
+}
+
+func (h *Handler) deleteProduct(w http.ResponseWriter, r *http.Request) {
+
+	id, err := strconv.Atoi(r.PathValue("id"))
+
+	if err != nil || id <= 0 {
+		api.WriteError(w, http.StatusBadRequest, "Invalid product ID")
+		return
+	}
+
+	err = h.repo.Delete(id)
+
+	if errors.Is(err, ErrProductNotFound) {
+		api.WriteError(w, http.StatusBadRequest, "Product not found")
+		return
+	}
+
+	if err != nil {
+		api.WriteError(w, http.StatusInternalServerError, "Internal server error")
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
